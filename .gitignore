@@ -5,6 +5,7 @@ __pycache__/
 
 # Build outputs
 .next/
+next-env.d.ts
 dist/
 build/
 
