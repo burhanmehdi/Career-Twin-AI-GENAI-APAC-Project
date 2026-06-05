@@ -32,14 +32,6 @@ export function DashboardClient() {
 
   const dashboard = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard, retry: false });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-  const action = <T,>(fn: () => Promise<T>, success: string) => useMutation({
-    mutationFn: fn,
-    onSuccess: () => {
-      setMessage(success);
-      refresh();
-    },
-    onError: (err) => setMessage(err instanceof Error ? err.message : "Action failed")
-  });
 
   const upload = useMutation({
     mutationFn: async (file: File) => {
@@ -52,9 +44,30 @@ export function DashboardClient() {
     },
     onError: (err) => setMessage(err instanceof Error ? err.message : "Upload failed")
   });
-  const gap = action(() => api.skillGap(targetRole), "Skill gap updated.");
-  const roadmap = action(() => api.roadmap(targetRole), "Roadmap generated.");
-  const review = action(api.review, "Resume review generated.");
+  const gap = useMutation({
+    mutationFn: () => api.skillGap(targetRole),
+    onSuccess: () => {
+      setMessage("Skill gap updated.");
+      refresh();
+    },
+    onError: (err) => setMessage(err instanceof Error ? err.message : "Action failed")
+  });
+  const roadmap = useMutation({
+    mutationFn: () => api.roadmap(targetRole),
+    onSuccess: () => {
+      setMessage("Roadmap generated.");
+      refresh();
+    },
+    onError: (err) => setMessage(err instanceof Error ? err.message : "Action failed")
+  });
+  const review = useMutation({
+    mutationFn: api.review,
+    onSuccess: () => {
+      setMessage("Resume review generated.");
+      refresh();
+    },
+    onError: (err) => setMessage(err instanceof Error ? err.message : "Action failed")
+  });
 
   const data = dashboard.data;
   const score = Number(data?.score?.overall_score ?? 0);
